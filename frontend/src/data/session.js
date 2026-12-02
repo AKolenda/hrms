@@ -19,7 +19,12 @@ function handleLogin(response) {
 		employeeResource.reload()
 
 		session.user = sessionUser()
-		router.replace({ path: "/" })
+		let next = "/"
+		try {
+			next = sessionStorage.getItem("novapro_after_login") || "/"
+			sessionStorage.removeItem("novapro_after_login")
+		} catch (e) {}
+		router.replace({ path: next })
 	}
 }
 

@@ -128,6 +128,11 @@ router.beforeEach(async (to, _, next) => {
 		if (to.path === "/update-password") {
 			return next(false)
 		} else if (!["Login", "ForgotPassword"].includes(to.name)) {
+			if (to.name === "QrPunch") {
+				try {
+					sessionStorage.setItem("novapro_after_login", to.fullPath)
+				} catch (e) {}
+			}
 			return next({ name: "Login" })
 		}
 	}

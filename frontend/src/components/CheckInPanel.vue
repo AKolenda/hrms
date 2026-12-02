@@ -40,7 +40,7 @@
 		:initial-breakpoint="1"
 		:breakpoints="[0, 1]"
 	>
-		<div class="h-120 w-full flex flex-col items-center justify-center gap-5 p-4 mb-5">
+		<div class="min-h-[30rem] w-full flex flex-col items-center justify-center gap-5 p-4 mb-5">
 			<div class="flex flex-col gap-1.5 mt-2 items-center justify-center">
 				<div class="font-bold text-xl">
 					{{ dayjs(checkinTimestamp).format("hh:mm:ss a") }}
@@ -70,6 +70,15 @@
 				</div>
 			</template>
 
+			<div v-if="settings.data?.allow_geolocation_tracking" class="text-xs text-gray-500 text-center">
+				{{ __("Phone won't share its location? Scan the time clock QR code on the shop wall with your camera.") }}
+			</div>
+
+			<label v-if="nextAction.action === 'OUT'" class="flex flex-col gap-1.5 w-full text-sm text-gray-700">
+				{{ __("What did you work on today? (optional)") }}
+				<textarea v-model="dailyNote" rows="3" class="rounded border border-gray-300 p-2 text-base"></textarea>
+			</label>
+
 			<Button :loading="checkins.insert.loading" variant="solid" class="w-full py-5 text-sm disabled:bg-gray-700" @click="submitLog(nextAction.action)">
 				{{ __("Confirm {0}", [nextAction.label]) }}
 			</Button>
@@ -95,6 +104,7 @@ const checkinTimestamp = ref(null)
 const latitude = ref(0)
 const longitude = ref(0)
 const locationStatus = ref("")
+const dailyNote = ref("")
 
 const checkins = createListResource({
 	doctype: DOCTYPE,
@@ -163,6 +173,7 @@ const submitLog = (logType) => {
 			time: checkinTimestamp.value,
 			latitude: latitude.value,
 			longitude: longitude.value,
+			daily_note: logType === "OUT" ? dailyNote.value.trim() || null : null,
 		},
 		{
 			onSuccess(data) {
@@ -177,6 +188,7 @@ const submitLog = (logType) => {
 					return
 				}
 
+				dailyNote.value = ""
 				modalController.dismiss()
 				toast({
 					title: __("Success"),

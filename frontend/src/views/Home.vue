@@ -36,6 +36,11 @@ const quickLinks = [
 		route: "ShiftRequestFormView",
 	},
 	{
+		icon: markRaw(AttendanceIcon),
+		title: __("Request a Time Change"),
+		route: "TimeChangeRequests",
+	},
+	{
 		icon: markRaw(LeaveIcon),
 		title: __("Request Leave"),
 		route: "LeaveApplicationFormView",
