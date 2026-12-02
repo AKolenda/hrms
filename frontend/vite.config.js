@@ -24,12 +24,12 @@ export default defineConfig({
 			},
 			manifest: {
 				display: "standalone",
-				name: "Frappe HR",
-				short_name: "Frappe HR",
+				name: "NovaPro HR",
+				short_name: "NovaPro HR",
 				start_url: "/hrms",
 				scope: "/hrms",
 				id: "/hrms",
-				description: "Everyday HR & Payroll operations at your fingertips",
+				description: "Nova Pro Machining time clock, leave and expenses",
 				theme_color: "#ffffff",
 				icons: [
 					{
