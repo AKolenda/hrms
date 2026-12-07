@@ -81,10 +81,11 @@
 <script setup>
 import { IonModal } from "@ionic/vue"
 import { Button, ErrorMessage, FeatherIcon, createResource, toast } from "frappe-ui"
-import { computed, inject, reactive, ref } from "vue"
+import { computed, inject, reactive, ref, watch } from "vue"
 
 const props = defineProps({
 	days: { type: Number, default: 1 },
+	day: { type: String, default: "" },
 	grouped: { type: Boolean, default: false },
 	emptyText: { type: String, default: "" },
 })
@@ -99,9 +100,14 @@ const form = reactive({ time: "", note: "", reason: "" })
 
 const punches = createResource({
 	url: "novapro_timeclock.api.my_punches",
-	params: { days: props.days },
+	params: props.day ? { day: props.day } : { days: props.days },
 	auto: true,
 })
+
+watch(
+	() => props.day,
+	(day) => day && punches.fetch({ day })
+)
 
 const groups = computed(() => {
 	const out = []

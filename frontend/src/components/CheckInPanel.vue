@@ -1,15 +1,27 @@
 <template>
 	<div class="flex flex-col bg-white rounded w-full py-6 px-4 border-none">
-		<button
-			type="button"
-			class="flex flex-col items-center justify-center gap-2 w-full rounded-xl py-8 bg-[#e2ae52] text-[#2e2e36] active:bg-[#d89c36] drop-shadow-sm"
-			@click="scanning = true"
-		>
-			<FeatherIcon name="camera" class="h-12 w-12" />
-			<span class="text-lg font-bold">
-				{{ punchedIn ? __("Scan to punch out") : __("Scan to punch in") }}
-			</span>
-		</button>
+		<div class="text-base font-semibold text-gray-900 mb-3">
+			{{ punchedIn ? __("Punch out") : __("Punch in") }}
+		</div>
+		<div class="grid grid-cols-2 gap-3">
+			<button
+				type="button"
+				class="flex flex-col items-center justify-center gap-2 rounded-xl py-7 bg-[#e2ae52] text-[#2e2e36] active:bg-[#d89c36] drop-shadow-sm"
+				@click="scanning = true"
+			>
+				<FeatherIcon name="camera" class="h-10 w-10" />
+				<span class="text-base font-bold">{{ __("Scan QR") }}</span>
+			</button>
+			<button
+				type="button"
+				class="flex flex-col items-center justify-center gap-2 rounded-xl py-7 bg-[#2e2e36] text-white active:bg-black drop-shadow-sm disabled:opacity-60"
+				:disabled="locating || checkins.insert.loading"
+				@click="punchByLocation"
+			>
+				<FeatherIcon :name="locating || checkins.insert.loading ? 'loader' : 'map-pin'" class="h-10 w-10" :class="{ 'animate-spin': locating || checkins.insert.loading }" />
+				<span class="text-base font-bold">{{ locating ? __("Locating...") : __("Use location") }}</span>
+			</button>
+		</div>
 
 		<div class="mt-6">
 			<div class="flex flex-row items-baseline justify-between">
@@ -27,7 +39,7 @@
 </template>
 
 <script setup>
-import { createListResource, FeatherIcon } from "frappe-ui"
+import { createListResource, FeatherIcon, toast } from "frappe-ui"
 import { computed, inject, ref, watch, onMounted, onBeforeUnmount } from "vue"
 
 import MyPunches from "@/components/MyPunches.vue"
@@ -39,6 +51,8 @@ const socket = inject("$socket")
 const employee = inject("$employee")
 const dayjs = inject("$dayjs")
 const scanning = ref(false)
+const locating = ref(false)
+const __ = inject("$translate")
 const today = ref(null)
 
 const checkins = createListResource({
@@ -54,6 +68,56 @@ const punchedIn = computed(() => {
 	const last = checkins.data?.[0]
 	return last?.log_type === "IN" && dayjs(last.time).isSame(dayjs(), "day")
 })
+
+function notice(title, text, ok) {
+	toast({
+		title,
+		text,
+		icon: ok ? "check-circle" : "alert-circle",
+		position: "bottom-center",
+		iconClasses: ok ? "text-green-500" : "text-red-500",
+	})
+}
+
+function punchByLocation() {
+	if (!navigator.geolocation) {
+		notice(__("No location"), __("This browser can't share your location. Use Scan QR instead."))
+		return
+	}
+	locating.value = true
+	navigator.geolocation.getCurrentPosition(
+		(pos) => {
+			locating.value = false
+			const logType = punchedIn.value ? "OUT" : "IN"
+			checkins.insert.submit(
+				{
+					employee: employee.data.name,
+					log_type: logType,
+					time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+					latitude: pos.coords.latitude,
+					longitude: pos.coords.longitude,
+				},
+				{
+					onSuccess() {
+						notice(
+							__("Done"),
+							logType === "IN" ? __("You're punched in.") : __("You're punched out."),
+							true
+						)
+					},
+					onError(e) {
+						notice(__("Not punched"), e.messages?.join("\n") || __("The punch didn't go through."))
+					},
+				}
+			)
+		},
+		() => {
+			locating.value = false
+			notice(__("No location"), __("Couldn't get your location. Allow location for this site, or use Scan QR."))
+		},
+		{ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+	)
+}
 
 watch(
 	() => checkins.data,
