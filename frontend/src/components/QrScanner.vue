@@ -1,6 +1,6 @@
 <template>
-	<ion-modal :is-open="open" @didDismiss="close" @didPresent="start">
-		<div class="relative flex flex-col h-full w-full bg-black text-white">
+	<Teleport to="body">
+		<div v-if="open" class="fixed inset-0 z-[100000] flex flex-col bg-black text-white">
 			<video ref="video" class="absolute inset-0 h-full w-full object-cover" playsinline muted></video>
 			<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
 				<div class="h-64 w-64 rounded-2xl border-4 border-[#e2ae52] shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"></div>
@@ -15,14 +15,13 @@
 				{{ message }}
 			</div>
 		</div>
-	</ion-modal>
+	</Teleport>
 </template>
 
 <script setup>
-import { IonModal } from "@ionic/vue"
 import { FeatherIcon } from "frappe-ui"
 import jsQR from "jsqr"
-import { inject, onBeforeUnmount, ref } from "vue"
+import { inject, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 
 const props = defineProps({ open: { type: Boolean, default: false } })
@@ -37,6 +36,18 @@ let frame = null
 const canvas = document.createElement("canvas")
 const ctx = canvas.getContext("2d", { willReadFrequently: true })
 
+watch(
+	() => props.open,
+	async (open) => {
+		if (open) {
+			await nextTick()
+			start()
+		} else {
+			stop()
+		}
+	}
+)
+
 async function start() {
 	message.value = ""
 	try {
@@ -48,6 +59,7 @@ async function start() {
 		message.value = __("Can't open the camera. Allow camera access for this site in your browser settings and try again.")
 		return
 	}
+	if (!props.open || !video.value) return stop()
 	video.value.srcObject = stream
 	await video.value.play().catch(() => {})
 	frame = requestAnimationFrame(scan)

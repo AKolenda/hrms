@@ -1,7 +1,23 @@
 <template>
 	<div class="flex flex-col bg-white rounded w-full py-6 px-4 border-none">
-		<div class="text-base font-semibold text-gray-900 mb-3">
-			{{ punchedIn ? __("Punch out") : __("Punch in") }}
+		<div
+			class="flex flex-row items-center gap-3 rounded-lg px-3 py-3 mb-4"
+			:class="punchedIn ? 'bg-green-50 text-green-900' : 'bg-gray-100 text-gray-700'"
+		>
+			<span class="h-3 w-3 rounded-full shrink-0" :class="punchedIn ? 'bg-green-500' : 'bg-gray-400'"></span>
+			<div class="flex flex-col">
+				<span class="text-base font-bold">
+					{{ punchedIn ? __("You're punched in") : __("You're not punched in") }}
+				</span>
+				<span class="text-sm">
+					<template v-if="punchedIn">{{ __("Since {0}", [dayjs(checkins.data[0].time).format("h:mm a")]) }}</template>
+					<template v-else-if="lastToday">{{ __("Punched out at {0}", [dayjs(lastToday.time).format("h:mm a")]) }}</template>
+					<template v-else>{{ __("No punches yet today") }}</template>
+				</span>
+			</div>
+		</div>
+		<div class="text-sm font-semibold text-gray-700 mb-2">
+			{{ punchedIn ? __("Punch out with") : __("Punch in with") }}
 		</div>
 		<div class="grid grid-cols-2 gap-3">
 			<button
@@ -63,6 +79,11 @@ const checkins = createListResource({
 	pageLength: 1,
 })
 checkins.reload()
+
+const lastToday = computed(() => {
+	const last = checkins.data?.[0]
+	return last && dayjs(last.time).isSame(dayjs(), "day") ? last : null
+})
 
 const punchedIn = computed(() => {
 	const last = checkins.data?.[0]
