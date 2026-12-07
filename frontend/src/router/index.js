@@ -83,9 +83,9 @@ const routes = [
 		component: () => import("@/views/QrPunch.vue"),
 	},
 	{
-		path: "/time-change-requests",
-		name: "TimeChangeRequests",
-		component: () => import("@/views/TimeChangeRequests.vue"),
+		path: "/my-punches",
+		name: "MyPunches",
+		component: () => import("@/views/MyPunchesPage.vue"),
 	},
 	{
 		path: "/invalid-employee",

@@ -32,8 +32,8 @@
 								{{ status.data.problem }}
 							</div>
 							<template v-else>
-								<label v-if="isOut" class="flex flex-col gap-1.5 text-sm text-gray-700">
-									{{ __("What did you work on today? (optional)") }}
+								<label class="flex flex-col gap-1.5 text-sm text-gray-700">
+									{{ isOut ? __("What did you work on today? (optional)") : __("Note (optional)") }}
 									<textarea
 										v-model="note"
 										rows="4"
@@ -109,6 +109,6 @@ const punch = createResource({
 
 function submit() {
 	error.value = ""
-	punch.submit({ token, note: isOut.value ? note.value : null })
+	punch.submit({ token, note: note.value })
 }
 </script>

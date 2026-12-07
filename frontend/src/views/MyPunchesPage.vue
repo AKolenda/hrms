@@ -7,13 +7,21 @@
 						<Button variant="ghost" class="!ps-0 hover:bg-white" @click="router.back()">
 							<FeatherIcon name="chevron-left" class="h-5 w-5" />
 						</Button>
-						<h2 class="text-xl font-semibold text-gray-900">{{ __("Request a Time Change") }}</h2>
+						<h2 class="text-xl font-semibold text-gray-900">{{ __("My Punches") }}</h2>
 					</header>
 
 					<div class="grow overflow-y-auto">
-						<form class="flex flex-col gap-4 p-4" @submit.prevent="submit">
-							<p class="text-sm text-gray-600">
-								{{ __("Forgot to punch, or punched at the wrong time? Ask for the right time and Mark will approve it.") }}
+						<div class="px-4 pt-2">
+							<p class="text-sm text-gray-600 pt-2">
+								{{ __("Tap a punch to fix its time or add a note. Time changes go to Mark to approve.") }}
+							</p>
+							<MyPunches ref="list" :days="14" grouped :empty-text="__('No punches in the last two weeks.')" />
+						</div>
+
+						<form class="flex flex-col gap-4 p-4 mt-4 border-t" @submit.prevent="submit">
+							<h3 class="text-base font-semibold text-gray-900">{{ __("Missed a punch?") }}</h3>
+							<p class="-mt-2 text-sm text-gray-600">
+								{{ __("Forgot to punch in or out? Add the time here and Mark will approve it.") }}
 							</p>
 							<label class="flex flex-col gap-1.5 text-sm text-gray-700">
 								{{ __("Day") }}
@@ -36,7 +44,7 @@
 							</label>
 							<ErrorMessage :message="error" />
 							<Button
-								class="w-full rounded py-5 text-base"
+								class="w-full rounded py-5 text-base !bg-[#e2ae52] !text-[#2e2e36] hover:!bg-[#d89c36] font-semibold"
 								variant="solid"
 								:loading="requests.insert.loading"
 								@click="submit"
@@ -75,6 +83,7 @@ import { IonPage, IonContent } from "@ionic/vue"
 import { useRouter } from "vue-router"
 import { Badge, Button, ErrorMessage, FeatherIcon, createListResource, toast } from "frappe-ui"
 import { inject, reactive, ref } from "vue"
+import MyPunches from "@/components/MyPunches.vue"
 
 const __ = inject("$translate")
 const dayjs = inject("$dayjs")
@@ -84,6 +93,7 @@ const router = useRouter()
 const inputClass = "rounded border border-gray-300 p-2 text-base bg-white"
 const themes = { Pending: "orange", Approved: "green", Rejected: "red" }
 const error = ref("")
+const list = ref(null)
 const form = reactive({ date: dayjs().format("YYYY-MM-DD"), log_type: "OUT", time: "", reason: "" })
 
 const requests = createListResource({
@@ -115,6 +125,7 @@ function submit() {
 				form.time = ""
 				form.reason = ""
 				requests.reload()
+				list.value?.reload()
 				toast({
 					title: __("Sent"),
 					text: __("Mark will review your request."),

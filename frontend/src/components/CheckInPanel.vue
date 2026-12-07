@@ -32,6 +32,17 @@
 					{{ __("At the shop? Open your phone camera and scan the NovaPro time clock QR code on the wall to punch in or out.") }}
 				</span>
 			</div>
+
+			<div class="mt-5">
+				<div class="flex flex-row items-baseline justify-between">
+					<h3 class="text-base font-semibold text-gray-900">{{ __("Today") }}</h3>
+					<router-link :to="{ name: 'MyPunches' }" class="text-sm font-medium text-[#9a6a12]">
+						{{ __("Earlier days") }} &rsaquo;
+					</router-link>
+				</div>
+				<p class="text-xs text-gray-500 mt-0.5">{{ __("Tap a punch to fix its time or add a note.") }}</p>
+				<MyPunches ref="today" :days="1" :empty-text="__('No punches yet today.')" />
+			</div>
 		</template>
 
 		<div v-else class="font-medium text-sm text-gray-500 mt-1.5">
@@ -80,8 +91,8 @@
 				{{ __("Phone won't share its location? Scan the time clock QR code on the shop wall with your camera.") }}
 			</div>
 
-			<label v-if="nextAction.action === 'OUT'" class="flex flex-col gap-1.5 w-full text-sm text-gray-700">
-				{{ __("What did you work on today? (optional)") }}
+			<label class="flex flex-col gap-1.5 w-full text-sm text-gray-700">
+				{{ nextAction.action === "OUT" ? __("What did you work on today? (optional)") : __("Note (optional)") }}
 				<textarea v-model="dailyNote" rows="3" class="rounded border border-gray-300 p-2 text-base"></textarea>
 			</label>
 
@@ -94,7 +105,8 @@
 
 <script setup>
 import { createListResource, toast, FeatherIcon } from "frappe-ui"
-import { computed, inject, ref, onMounted, onBeforeUnmount } from "vue"
+import { computed, inject, ref, watch, onMounted, onBeforeUnmount } from "vue"
+import MyPunches from "@/components/MyPunches.vue"
 import { IonModal, modalController } from "@ionic/vue"
 
 import { formatTimestamp } from "@/utils/formatters"
@@ -111,6 +123,7 @@ const latitude = ref(0)
 const longitude = ref(0)
 const locationStatus = ref("")
 const dailyNote = ref("")
+const today = ref(null)
 
 const checkins = createListResource({
 	doctype: DOCTYPE,
@@ -121,6 +134,11 @@ const checkins = createListResource({
 	orderBy: "time desc",
 })
 checkins.reload()
+
+watch(
+	() => checkins.data,
+	() => today.value?.reload()
+)
 
 const lastLog = computed(() => {
 	if (!checkins.data?.length) return null
@@ -179,7 +197,7 @@ const submitLog = (logType) => {
 			time: checkinTimestamp.value,
 			latitude: latitude.value,
 			longitude: longitude.value,
-			daily_note: logType === "OUT" ? dailyNote.value.trim() || null : null,
+			daily_note: dailyNote.value.trim() || null,
 		},
 		{
 			onSuccess(data) {
