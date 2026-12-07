@@ -11,7 +11,7 @@
 			:class="[
 				'bg-white text-xs space-y-1.5 !hover:border-gray-300 !hover:text-gray-700 transition active:scale-95',
 				route.path === item.route
-					? 'border-gray-900 text-gray-800 font-semibold'
+					? 'text-[#2e2e36] font-semibold border-t-2 border-[#e2ae52]'
 					: 'text-gray-600 font-normal',
 			]"
 		>

@@ -51,7 +51,7 @@
 						class="px-4 pt-4 pb-4 standalone:pb-safe-bottom sm:w-96 bg-white sticky bottom-0 w-full drop-shadow-xl z-40 border-t rounded-t-lg"
 					>
 						<Button
-							class="w-full rounded py-6 text-lg"
+							class="w-full rounded py-6 text-lg !bg-[#e2ae52] !text-[#2e2e36] hover:!bg-[#d89c36] font-semibold"
 							variant="solid"
 							:loading="punch.loading"
 							@click="submit"

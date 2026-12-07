@@ -30,7 +30,7 @@ export default defineConfig({
 				scope: "/hrms",
 				id: "/hrms",
 				description: "Nova Pro Machining time clock, leave and expenses",
-				theme_color: "#ffffff",
+				theme_color: "#2e2e36",
 				icons: [
 					{
 						src: "/assets/hrms/manifest/manifest-icon-192.maskable.png",

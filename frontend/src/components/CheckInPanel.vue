@@ -13,7 +13,7 @@
 				</router-link>
 			</div>
 			<Button
-				class="mt-4 mb-1 drop-shadow-sm py-5 text-base"
+				class="mt-4 mb-1 drop-shadow-sm py-5 text-base !bg-[#e2ae52] !text-[#2e2e36] hover:!bg-[#d89c36] font-semibold"
 				id="open-checkin-modal"
 				:loading="checkins.list.loading"
 				@click="handleEmployeeCheckin"
@@ -26,6 +26,12 @@
 				</template>
 				{{ nextAction.label }}
 			</Button>
+			<div class="mt-3 flex flex-row items-start gap-2.5 rounded-lg bg-[#fdf6e7] border border-[#ecd59b] p-3 text-sm text-[#5c4205]">
+				<FeatherIcon name="camera" class="h-5 w-5 shrink-0 mt-0.5" />
+				<span>
+					{{ __("At the shop? Open your phone camera and scan the NovaPro time clock QR code on the wall to punch in or out.") }}
+				</span>
+			</div>
 		</template>
 
 		<div v-else class="font-medium text-sm text-gray-500 mt-1.5">
@@ -79,7 +85,7 @@
 				<textarea v-model="dailyNote" rows="3" class="rounded border border-gray-300 p-2 text-base"></textarea>
 			</label>
 
-			<Button :loading="checkins.insert.loading" variant="solid" class="w-full py-5 text-sm disabled:bg-gray-700" @click="submitLog(nextAction.action)">
+			<Button :loading="checkins.insert.loading" variant="solid" class="w-full py-5 text-base !bg-[#e2ae52] !text-[#2e2e36] hover:!bg-[#d89c36] font-semibold" @click="submitLog(nextAction.action)">
 				{{ __("Confirm {0}", [nextAction.label]) }}
 			</Button>
 		</div>
