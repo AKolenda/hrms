@@ -83,6 +83,11 @@ const routes = [
 		component: () => import("@/views/QrPunch.vue"),
 	},
 	{
+		path: "/badge-punch",
+		name: "BadgePunch",
+		component: () => import("@/views/BadgePunch.vue"),
+	},
+	{
 		path: "/my-punches",
 		name: "MyPunches",
 		component: () => import("@/views/MyPunchesPage.vue"),

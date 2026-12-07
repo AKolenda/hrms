@@ -23,6 +23,7 @@ import { FeatherIcon } from "frappe-ui"
 import jsQR from "jsqr"
 import { inject, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import { useRouter } from "vue-router"
+import { pendingBadge } from "@/data/badge"
 
 const props = defineProps({ open: { type: Boolean, default: false } })
 const emit = defineEmits(["close"])
@@ -88,12 +89,13 @@ function handle(text) {
 	} catch (e) {
 		token = null
 	}
-	if (!token) {
-		message.value = __("That isn't the NovaPro time clock code. Point the camera at the code on the shop wall.")
-		return false
-	}
 	close()
-	router.push({ name: "QrPunch", query: { t: token } })
+	if (token) {
+		router.push({ name: "QrPunch", query: { t: token } })
+	} else {
+		pendingBadge.value = text.trim()
+		router.push({ name: "BadgePunch" })
+	}
 	return true
 }
 

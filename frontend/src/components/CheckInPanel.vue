@@ -4,7 +4,6 @@
 			class="flex flex-row items-center gap-3 rounded-lg px-3 py-3 mb-4"
 			:class="punchedIn ? 'bg-green-50 text-green-900' : 'bg-gray-100 text-gray-700'"
 		>
-			<span class="h-3 w-3 rounded-full shrink-0" :class="punchedIn ? 'bg-green-500' : 'bg-gray-400'"></span>
 			<div class="flex flex-col">
 				<span class="text-base font-bold">
 					{{ punchedIn ? __("You're punched in") : __("You're not punched in") }}
