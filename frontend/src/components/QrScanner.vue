@@ -1,0 +1,101 @@
+<template>
+	<ion-modal :is-open="open" @didDismiss="close" @didPresent="start">
+		<div class="relative flex flex-col h-full w-full bg-black text-white">
+			<video ref="video" class="absolute inset-0 h-full w-full object-cover" playsinline muted></video>
+			<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+				<div class="h-64 w-64 rounded-2xl border-4 border-[#e2ae52] shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"></div>
+			</div>
+			<div class="relative flex flex-row items-center justify-between p-4 pt-safe-top">
+				<span class="text-lg font-semibold">{{ __("Scan the time clock code") }}</span>
+				<button type="button" class="rounded-full bg-white/20 p-2" @click="close">
+					<FeatherIcon name="x" class="h-6 w-6" />
+				</button>
+			</div>
+			<div v-if="message" class="relative mt-auto m-4 rounded-lg bg-white p-3 text-sm text-gray-900">
+				{{ message }}
+			</div>
+		</div>
+	</ion-modal>
+</template>
+
+<script setup>
+import { IonModal } from "@ionic/vue"
+import { FeatherIcon } from "frappe-ui"
+import jsQR from "jsqr"
+import { inject, onBeforeUnmount, ref } from "vue"
+import { useRouter } from "vue-router"
+
+const props = defineProps({ open: { type: Boolean, default: false } })
+const emit = defineEmits(["close"])
+
+const __ = inject("$translate")
+const router = useRouter()
+const video = ref(null)
+const message = ref("")
+let stream = null
+let frame = null
+const canvas = document.createElement("canvas")
+const ctx = canvas.getContext("2d", { willReadFrequently: true })
+
+async function start() {
+	message.value = ""
+	try {
+		stream = await navigator.mediaDevices.getUserMedia({
+			video: { facingMode: { ideal: "environment" } },
+			audio: false,
+		})
+	} catch (e) {
+		message.value = __("Can't open the camera. Allow camera access for this site in your browser settings and try again.")
+		return
+	}
+	video.value.srcObject = stream
+	await video.value.play().catch(() => {})
+	frame = requestAnimationFrame(scan)
+}
+
+function scan() {
+	const v = video.value
+	if (!stream || !v) return
+	if (v.readyState === v.HAVE_ENOUGH_DATA && v.videoWidth) {
+		const scale = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight))
+		canvas.width = Math.round(v.videoWidth * scale)
+		canvas.height = Math.round(v.videoHeight * scale)
+		ctx.drawImage(v, 0, 0, canvas.width, canvas.height)
+		const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
+		const code = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" })
+		if (code?.data && handle(code.data)) return
+	}
+	frame = requestAnimationFrame(scan)
+}
+
+function handle(text) {
+	let token = null
+	try {
+		const url = new URL(text, window.location.origin)
+		if (url.pathname.endsWith("/qr-punch")) token = url.searchParams.get("t")
+	} catch (e) {
+		token = null
+	}
+	if (!token) {
+		message.value = __("That isn't the NovaPro time clock code. Point the camera at the code on the shop wall.")
+		return false
+	}
+	close()
+	router.push({ name: "QrPunch", query: { t: token } })
+	return true
+}
+
+function stop() {
+	if (frame) cancelAnimationFrame(frame)
+	frame = null
+	stream?.getTracks().forEach((t) => t.stop())
+	stream = null
+}
+
+function close() {
+	stop()
+	emit("close")
+}
+
+onBeforeUnmount(stop)
+</script>
