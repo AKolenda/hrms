@@ -62,7 +62,7 @@
 				<span v-if="selectedHours" class="text-sm font-semibold text-gray-700">{{ fmt(selectedHours.total) }} h</span>
 			</div>
 			<p class="text-xs text-gray-500 mt-0.5">{{ __("Tap a punch to fix its time or add a note.") }}</p>
-			<MyPunches :day="selected" :empty-text="__('No punches this day.')" />
+			<MyPunches ref="dayList" :day="selected" :empty-text="__('No punches this day.')" />
 		</div>
 	</div>
 </template>
@@ -111,6 +111,14 @@ const weeks = computed(() => {
 })
 
 const selectedHours = computed(() => hours.data?.days?.[selected.value])
+
+const dayList = ref(null)
+defineExpose({
+	refresh() {
+		hours.reload()
+		dayList.value?.reload()
+	},
+})
 
 function weekTotal(week) {
 	return week.reduce((sum, c) => sum + (c.hours?.total || 0), 0)

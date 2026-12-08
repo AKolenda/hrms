@@ -144,7 +144,20 @@ watch(
 	() => today.value?.reload()
 )
 
+function refresh() {
+	checkins.reload()
+	today.value?.reload()
+}
+
+// Coming back to the app (e.g. from a punch page or another app) shows the latest punches.
+function onVisible() {
+	if (document.visibilityState === "visible") refresh()
+}
+
+defineExpose({ refresh })
+
 onMounted(() => {
+	document.addEventListener("visibilitychange", onVisible)
 	socket.emit("doctype_subscribe", DOCTYPE)
 	socket.on("list_update", (data) => {
 		if (data.doctype == DOCTYPE) checkins.reload()
@@ -152,6 +165,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+	document.removeEventListener("visibilitychange", onVisible)
 	socket.emit("doctype_unsubscribe", DOCTYPE)
 	socket.off("list_update")
 })
