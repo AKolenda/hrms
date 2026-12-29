@@ -9,13 +9,20 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { onMounted, ref } from "vue"
 import { onIonViewWillEnter } from "@ionic/vue"
 
 import CheckInPanel from "@/components/CheckInPanel.vue"
 import BaseLayout from "@/components/BaseLayout.vue"
 
 const panel = ref(null)
-// Ionic keeps this page alive while other pages are open, so refresh it each time it's shown again.
-onIonViewWillEnter(() => panel.value?.refresh())
+
+// The panel loads during setup. IonPage can fire the initial entry before this view mounts.
+let mounted = false
+onMounted(() => {
+	mounted = true
+})
+onIonViewWillEnter(() => {
+	if (mounted) panel.value?.refresh()
+})
 </script>
