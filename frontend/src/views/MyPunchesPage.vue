@@ -124,7 +124,6 @@ function submit() {
 			onSuccess() {
 				form.time = ""
 				form.reason = ""
-				requests.reload()
 				list.value?.reload()
 				toast({
 					title: __("Sent"),
