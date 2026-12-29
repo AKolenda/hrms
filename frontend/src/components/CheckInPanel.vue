@@ -55,7 +55,7 @@
 
 <script setup>
 import { createListResource, FeatherIcon, toast } from "frappe-ui"
-import { computed, inject, ref, watch, onMounted, onBeforeUnmount } from "vue"
+import { computed, inject, ref, onMounted, onBeforeUnmount } from "vue"
 
 import MyPunches from "@/components/MyPunches.vue"
 import QrScanner from "@/components/QrScanner.vue"
@@ -119,6 +119,7 @@ function punchByLocation() {
 				},
 				{
 					onSuccess() {
+						today.value?.reload()
 						notice(
 							__("Done"),
 							logType === "IN" ? __("You're punched in.") : __("You're punched out."),
@@ -139,11 +140,6 @@ function punchByLocation() {
 	)
 }
 
-watch(
-	() => checkins.data,
-	() => today.value?.reload()
-)
-
 function refresh() {
 	checkins.reload()
 	today.value?.reload()
@@ -160,7 +156,7 @@ onMounted(() => {
 	document.addEventListener("visibilitychange", onVisible)
 	socket.emit("doctype_subscribe", DOCTYPE)
 	socket.on("list_update", (data) => {
-		if (data.doctype == DOCTYPE) checkins.reload()
+		if (data.doctype == DOCTYPE) refresh()
 	})
 })
 
