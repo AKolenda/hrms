@@ -21,64 +21,73 @@
 <script setup>
 import { FeatherIcon } from "frappe-ui"
 import jsQR from "jsqr"
-import { inject, nextTick, onBeforeUnmount, ref, watch } from "vue"
+import { inject, onBeforeUnmount, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import { pendingBadge } from "@/data/badge"
 
-const props = defineProps({ open: { type: Boolean, default: false } })
+defineProps({ open: { type: Boolean, default: false } })
 const emit = defineEmits(["close"])
 
 const __ = inject("$translate")
 const router = useRouter()
 const video = ref(null)
 const message = ref("")
-let stream = null
-let frame = null
+let active = null
 const canvas = document.createElement("canvas")
 const ctx = canvas.getContext("2d", { willReadFrequently: true })
 
-watch(
-	() => props.open,
-	async (open) => {
-		if (open) {
-			await nextTick()
-			start()
-		} else {
-			stop()
-		}
-	}
-)
+watch(video, (v) => {
+	stop()
+	if (v) start(v)
+})
 
-async function start() {
+async function start(v) {
+	const session = {
+		video: v,
+		stream: null,
+		frame: null,
+		useVideoFrames:
+			typeof v.requestVideoFrameCallback === "function" &&
+			typeof v.cancelVideoFrameCallback === "function",
+	}
+	active = session
 	message.value = ""
 	try {
-		stream = await navigator.mediaDevices.getUserMedia({
+		session.stream = await navigator.mediaDevices.getUserMedia({
 			video: { facingMode: { ideal: "environment" } },
 			audio: false,
 		})
+		if (active !== session) return stopStream(session.stream)
+		v.srcObject = session.stream
+		await v.play()
 	} catch (e) {
+		if (active !== session) return
+		stop()
 		message.value = __("Can't open the camera. Allow camera access for this site in your browser settings and try again.")
 		return
 	}
-	if (!props.open || !video.value) return stop()
-	video.value.srcObject = stream
-	await video.value.play().catch(() => {})
-	frame = requestAnimationFrame(scan)
+
+	function tick() {
+		if (active !== session || scan(v)) return
+		session.frame = session.useVideoFrames
+			? v.requestVideoFrameCallback(tick)
+			: requestAnimationFrame(tick)
+	}
+	tick()
 }
 
-function scan() {
-	const v = video.value
-	if (!stream || !v) return
-	if (v.readyState === v.HAVE_ENOUGH_DATA && v.videoWidth) {
+function scan(v) {
+	if (v.readyState === v.HAVE_ENOUGH_DATA && v.videoWidth && v.videoHeight) {
 		const scale = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight))
-		canvas.width = Math.round(v.videoWidth * scale)
-		canvas.height = Math.round(v.videoHeight * scale)
+		const width = Math.round(v.videoWidth * scale)
+		const height = Math.round(v.videoHeight * scale)
+		if (canvas.width !== width) canvas.width = width
+		if (canvas.height !== height) canvas.height = height
 		ctx.drawImage(v, 0, 0, canvas.width, canvas.height)
 		const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
 		const code = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" })
-		if (code?.data && handle(code.data)) return
+		if (code?.data) return handle(code.data)
 	}
-	frame = requestAnimationFrame(scan)
 }
 
 function handle(text) {
@@ -99,11 +108,20 @@ function handle(text) {
 	return true
 }
 
-function stop() {
-	if (frame) cancelAnimationFrame(frame)
-	frame = null
+function stopStream(stream) {
 	stream?.getTracks().forEach((t) => t.stop())
-	stream = null
+}
+
+function stop() {
+	if (!active) return
+	const { video, stream, frame, useVideoFrames } = active
+	active = null
+	if (frame !== null) {
+		if (useVideoFrames) video.cancelVideoFrameCallback(frame)
+		else cancelAnimationFrame(frame)
+	}
+	stopStream(stream)
+	video.srcObject = null
 }
 
 function close() {
