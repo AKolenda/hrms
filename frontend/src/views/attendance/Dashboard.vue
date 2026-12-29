@@ -12,11 +12,19 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { onMounted, ref } from "vue"
 import { onIonViewWillEnter } from "@ionic/vue"
 import BaseLayout from "@/components/BaseLayout.vue"
 import HoursCalendar from "@/components/HoursCalendar.vue"
 
 const calendar = ref(null)
-onIonViewWillEnter(() => calendar.value?.refresh())
+
+// The calendar loads during setup. IonPage can fire the initial entry before this view mounts.
+let mounted = false
+onMounted(() => {
+	mounted = true
+})
+onIonViewWillEnter(() => {
+	if (mounted) calendar.value?.refresh()
+})
 </script>
