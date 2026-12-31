@@ -63,8 +63,13 @@ class TestExitInterview(HRMSTestSuite):
 		interview = create_exit_interview(employee)
 		send_exit_questionnaire([interview])
 
-		email_queue = frappe.db.get_all("Email Queue", ["name", "message"], limit=1)
-		self.assertTrue("Subject: Exit Questionnaire Notification" in email_queue[0].message)
+		message = frappe.db.get_value(
+			"Email Queue",
+			{"reference_doctype": interview.doctype, "reference_name": interview.name},
+			"message",
+		)
+		self.assertIsNotNone(message)
+		self.assertIn("Subject: Exit Questionnaire Notification", message)
 
 	def test_send_exit_questionnaire_permission(self):
 		set_exit_questionnaire_settings()
