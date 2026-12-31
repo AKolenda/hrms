@@ -627,7 +627,7 @@ class TestLeaveAllocation(HRMSTestSuite):
 			employee=self.employee.name, employee_name=self.employee.employee_name
 		)
 		leave_allocation.submit()
-		self.assertTrue(leave_allocation.total_leaves_allocated, 15)
+		self.assertEqual(leave_allocation.total_leaves_allocated, 15)
 
 		leave_application = frappe.get_doc(
 			{
