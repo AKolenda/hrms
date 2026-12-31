@@ -344,7 +344,13 @@ class TestEmployeeAdvance(HRMSTestSuite):
 		# PARTLY CLAIMED AND RETURNED
 		payable_account = get_payable_account("_Test Company")
 		claim = make_expense_claim(
-			payable_account, 650.35, 619.34, "_Test Company", "Travel Expenses - _TC", do_not_submit=True
+			payable_account,
+			650.35,
+			619.34,
+			"_Test Company",
+			"Travel Expenses - _TC",
+			do_not_submit=True,
+			employee=advance.employee,
 		)
 
 		claim = get_advances_for_claim(claim, advance.name, amount=619.34)
