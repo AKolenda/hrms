@@ -10,6 +10,7 @@ from hrms.tests.utils import HRMSTestSuite
 
 class TestEmployeeBirthday(HRMSTestSuite):
 	def setUp(self):
+		self.addCleanup(frappe.set_user, frappe.session.user)
 		make_company(name="_New Test Company", abbr="_NTC")
 		self.company = "_New Test Company"
 		self.birthdate = getdate().replace(year=1990)
