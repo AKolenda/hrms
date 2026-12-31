@@ -9,6 +9,9 @@ from hrms.tests.utils import HRMSTestSuite
 
 
 class TestLeaveBlockList(HRMSTestSuite):
+	def setUp(self):
+		self.addCleanup(frappe.set_user, frappe.session.user)
+
 	def test_get_applicable_block_dates(self):
 		frappe.set_user("test@example.com")
 		frappe.db.set_value(
