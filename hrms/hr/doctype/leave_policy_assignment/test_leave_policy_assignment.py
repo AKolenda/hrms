@@ -18,6 +18,7 @@ from hrms.tests.utils import HRMSTestSuite
 
 class TestLeavePolicyAssignment(HRMSTestSuite):
 	def setUp(self):
+		self.addCleanup(setattr, frappe.flags, "current_date", frappe.flags.current_date)
 		employee = get_employee()
 		self.original_doj = employee.date_of_joining
 		self.employee = employee

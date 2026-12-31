@@ -32,6 +32,7 @@ from hrms.tests.utils import HRMSTestSuite
 
 class TestLeaveAllocation(HRMSTestSuite):
 	def setUp(self):
+		self.addCleanup(setattr, frappe.flags, "current_date", frappe.flags.current_date)
 		employee = frappe.get_doc("Employee", {"first_name": "_Test Employee"})
 		self.original_doj = employee.date_of_joining
 		employee.date_of_joining = add_months(getdate(), -24)

@@ -21,6 +21,7 @@ from hrms.tests.utils import HRMSTestSuite
 
 class TestLeaveLedger(HRMSTestSuite):
 	def setUp(self):
+		self.addCleanup(setattr, frappe.flags, "current_date", frappe.flags.current_date)
 		for dt in [
 			"Leave Application",
 			"Leave Allocation",
